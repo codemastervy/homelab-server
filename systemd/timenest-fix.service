@@ -1,0 +1,24 @@
+# /etc/systemd/system/timenest-fix.service
+#
+# Re-applies the TimeNest Samba Unix-account fix on every boot, because the fix
+# lives in the container's non-persistent writable layer and is lost whenever the
+# container is recreated. See docs/timenest-samba.md.
+#
+# Install:
+#   sudo cp systemd/timenest-fix.service /etc/systemd/system/
+#   sudo cp scripts/timenest-fix-accounts.sh /usr/local/bin/
+#   sudo chmod +x /usr/local/bin/timenest-fix-accounts.sh
+#   sudo systemctl daemon-reload && sudo systemctl enable timenest-fix.service
+
+[Unit]
+Description=Re-apply TimeNest Samba Unix account fix
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/timenest-fix-accounts.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

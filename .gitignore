@@ -1,0 +1,4 @@
+*.bak
+*.env
+.env
+secrets/
