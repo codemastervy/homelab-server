@@ -1,0 +1,16 @@
+# /etc/systemd/system/timenest-recheck.service
+#
+# The same repair as timenest-fix.service, run by timenest-recheck.timer. It is a
+# separate unit because timenest-fix.service has RemainAfterExit=yes, and systemd
+# does not start a unit that is already active.
+
+[Unit]
+Description=Re-check TimeNest Samba Unix accounts
+After=docker.service
+# Not Requires=: a timer must not start a Docker someone stopped on purpose.
+Requisite=docker.service
+
+[Service]
+Type=oneshot
+Environment=WAIT_SECONDS=10
+ExecStart=/usr/local/bin/timenest-fix-accounts.sh

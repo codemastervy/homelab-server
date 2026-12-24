@@ -89,10 +89,13 @@ re-applies the account fix on every boot. **Verified with a real reboot test**, 
 docs/                       full write-ups of each area
 scripts/
   timenest-fix-accounts.sh  idempotent Unix-account repair, run on every boot
-  health-check.sh           one-shot container / disk / port / DNS health report
+  health-check.sh           container / drive / backup / port / DNS report, or --quiet for a timer
 systemd/
-  timenest-fix.service      oneshot unit that runs the repair script
+  timenest-fix.service      oneshot unit that runs the repair script at boot
+  timenest-recheck.*        the same repair every ten minutes, for containers recreated between boots
+  health-check.*            the health check every morning, with an optional notification
   wait-for-timenest-drive.conf   docker.service drop-in: wait for the mount
+tests/                      runs both scripts against stand-ins: python3 -m unittest discover tests
 ```
 
 ## What I took away from building it

@@ -1,0 +1,22 @@
+# /etc/systemd/system/health-check.service
+#
+# Runs scripts/health-check.sh --quiet from health-check.timer. A problem marks
+# the unit as failed, so it shows in `systemctl --failed`.
+#
+# To be told about it, put NOTIFY_URL=... in /etc/health-check.env (chmod 600,
+# never in this repo). Any address that takes a plain text POST works, for
+# example an ntfy topic.
+
+[Unit]
+Description=Home server health check
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/health-check.env
+ExecStart=/usr/local/bin/health-check.sh --quiet
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
