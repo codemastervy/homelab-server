@@ -5,7 +5,29 @@ Copy-paste diagnostics, ordered by how often they're needed.
 ## Overall health
 
 ```bash
-./scripts/health-check.sh
+sudo ./scripts/health-check.sh           # full report, ending with a list of problems
+sudo ./scripts/health-check.sh --quiet   # only the problems; exit code 1 if there are any
+```
+
+It looks for stopped, crash-looping and unhealthy containers, drives that are not really mounted,
+disks over 90% full, old Time Machine backups, missing Samba ports and accounts, DNS, and units
+that won't survive a reboot. `sudo` lets it see into the backup folders.
+
+### Every morning, by itself
+
+```bash
+sudo install -m 755 scripts/health-check.sh /usr/local/bin/
+sudo cp systemd/health-check.* /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now health-check.timer
+```
+
+To get a message when something is wrong, put an address that accepts a plain text POST (an
+[ntfy](https://ntfy.sh) topic, for example) in a root-only file. Anyone with the address can read
+or send, so keep it out of this repo:
+
+```bash
+sudo install -m 600 /dev/null /etc/health-check.env
+sudo nano /etc/health-check.env          # NOTIFY_URL=https://...
 ```
 
 Or by hand:

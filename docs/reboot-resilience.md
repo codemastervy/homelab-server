@@ -52,8 +52,11 @@ Design notes:
 
 - **Polls for readiness** (up to ~2 minutes) instead of `sleep 30` and hoping. `docker.service`
   being up does not mean a container inside it is accepting `exec`.
-- **Idempotent.** Every operation ends in `|| true`, so an already-correct system is a no-op and a
-  half-broken one gets repaired rather than aborting on the first "already exists".
+- **Idempotent.** It looks before it acts, so an already-correct system is a no-op and a
+  half-broken one gets repaired. An account that drifted to another UID is moved back to the
+  pinned one before any ownership is changed.
+- **Fails loudly.** An account it could not repair gives exit code 1, so the unit shows as failed.
+  The first version ended every command in `|| true` and logged "applied" either way.
 - **Type=oneshot with RemainAfterExit=yes**, so systemd records it as completed rather than failed.
 - **Logs to the journal** via `logger`, so `journalctl` shows whether it ran.
 
@@ -61,6 +64,25 @@ Design notes:
 sudo systemctl daemon-reload
 sudo systemctl enable timenest-fix.service
 ```
+
+### Between boots
+
+An image update or a `--force-recreate` loses the accounts without a reboot. A timer runs the same
+repair every ten minutes; when nothing is wrong it only reads.
+
+```bash
+sudo cp systemd/timenest-recheck.* /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now timenest-recheck.timer
+```
+
+## Two consequences to know about
+
+- **No backup drive means no DNS.** With `Requires=`, a dead backup drive also stops AdGuard, and
+  with it name resolution for the whole house. That is the price of the loud failure. A second DNS
+  server in the router's DHCP settings keeps the house online.
+- **Immich has the same trap.** Only `/mnt/timenest` is covered here. If `/mnt/files` is missing,
+  Immich writes to the boot disk in the same silent way. `scripts/health-check.sh` reports it. To
+  make Docker wait for it too, add `mnt-files.mount` to both lines of the drop-in.
 
 ## Verification
 
