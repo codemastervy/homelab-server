@@ -1,0 +1,19 @@
+# /etc/systemd/system/timenest-recheck.timer
+#
+# timenest-fix.service repairs the accounts at boot. An image update or a
+# --force-recreate between boots loses them again, and every login fails until
+# someone notices. This closes that gap to ten minutes.
+#
+# Install:
+#   sudo cp systemd/timenest-recheck.* /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now timenest-recheck.timer
+
+[Unit]
+Description=Re-check TimeNest Samba Unix accounts every 10 minutes
+
+[Timer]
+OnBootSec=15min
+OnUnitInactiveSec=10min
+
+[Install]
+WantedBy=timers.target

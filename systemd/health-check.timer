@@ -1,0 +1,16 @@
+# /etc/systemd/system/health-check.timer
+#
+# Install:
+#   sudo install -m 755 scripts/health-check.sh /usr/local/bin/
+#   sudo cp systemd/health-check.* /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now health-check.timer
+
+[Unit]
+Description=Daily home server health check
+
+[Timer]
+OnCalendar=*-*-* 08:10
+Persistent=true
+
+[Install]
+WantedBy=timers.target
