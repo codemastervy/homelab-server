@@ -53,8 +53,9 @@ un-applied itself at unpredictable times.
 Rather than remember to re-run it, I made the system re-apply it: an idempotent script
 ([`scripts/timenest-fix-accounts.sh`](../scripts/timenest-fix-accounts.sh)) run by a systemd
 oneshot unit on every boot. It waits for the container to be genuinely running (polling, with a
-timeout — not `sleep 30` and hope), and every operation is `|| true` so a partial state is
-repaired rather than aborting.
+timeout — not `sleep 30` and hope), and looks at each account before touching it, so a partial
+state is repaired and a failure is reported. A timer repeats it every ten minutes, because the
+container can be recreated without a reboot ([reboot-resilience.md](reboot-resilience.md)).
 
 ## Operational gotcha: username must match share name
 
